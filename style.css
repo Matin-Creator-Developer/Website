@@ -1032,3 +1032,49 @@ body.theme-contact {
     object-fit: contain !important;
     flex-shrink: 0 !important;
 }
+
+/* Theme 6: Blogs & Articles (Rose / Berry Editorial) */
+body.theme-blogs {
+    --page-bg: linear-gradient(180deg, #fff1f2 0%, #fff5f7 50%, #fdf2f8 100%);
+    --accent: #e11d48;
+    --accent-dark: #881337;
+    --accent-soft: #ffe4e6;
+    --accent-border: #fecdd3;
+    --hero-grad: linear-gradient(135deg, #e11d48, #be123c);
+}
+
+.portal-blogs { border-color: rgba(225, 29, 72, 0.45); }
+.portal-blogs .p-icon { background: rgba(225, 29, 72, 0.2); }
+.portal-blogs:hover { box-shadow: 0 10px 26px rgba(225, 29, 72, 0.25); border-color: #fb7185; }
+
+.blog-rules-list {
+    margin-top: 12px;
+    padding-inline-start: 20px;
+    color: #334155;
+    font-size: 14px;
+}
+
+.blog-rules-list li {
+    margin-bottom: 8px;
+}
+
+.cf-gh-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-family: var(--font-mono), var(--font-fa);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #ffffff;
+    background: linear-gradient(90deg, #f38020 0%, #f38020 50%, #181717 50%, #181717 100%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cf-gh-badge:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+}
