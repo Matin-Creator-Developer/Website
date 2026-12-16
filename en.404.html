@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 | Lost in the Matrix</title>
+    <link rel="icon" type="image/jpeg" href="logo.jpg">
+
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --neon-cyan: #00f5d4;
+            --neon-purple: #9b5de5;
+            --neon-red: #ff2a6d;
+            --neon-blue: #2a6df4;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container { text-align: center; max-width: 600px; width: 100%; }
+        .image-wrapper { margin-bottom: 20px; }
+        .image-wrapper img {
+            max-width: 100%;
+            width: 320px;
+            height: auto;
+            border-radius: 16px;
+            box-shadow: 0 0 40px rgba(0, 245, 212, 0.2);
+        }
+        .code-wrapper { position: relative; display: inline-block; margin-bottom: 10px; }
+        .code {
+            font-size: 120px;
+            font-weight: 900;
+            color: var(--neon-cyan);
+            letter-spacing: 8px;
+            text-shadow: 0 0 25px rgba(0, 245, 212, 0.7);
+            animation: glitch 2s infinite;
+            position: relative;
+        }
+        .code::before, .code::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.8;
+        }
+        .code::before { color: var(--neon-red); animation: glitch-red 1.8s infinite linear alternate; }
+        .code::after { color: var(--neon-blue); animation: glitch-blue 1.5s infinite linear alternate; }
+        @keyframes glitch {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(-3px, 2px); }
+            40% { transform: translate(3px, -2px); }
+            60% { transform: translate(-2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+        }
+        @keyframes glitch-red {
+            0%, 100% { transform: translate(-4px, 2px); clip-path: inset(20% 0 40% 0); }
+            30% { transform: translate(4px, -2px); clip-path: inset(60% 0 10% 0); }
+            60% { transform: translate(-2px, 0); clip-path: inset(10% 0 70% 0); }
+        }
+        @keyframes glitch-blue {
+            0%, 100% { transform: translate(4px, -2px); clip-path: inset(40% 0 30% 0); }
+            30% { transform: translate(-4px, 2px); clip-path: inset(10% 0 60% 0); }
+            60% { transform: translate(2px, 0); clip-path: inset(70% 0 10% 0); }
+        }
+        .subtitle {
+            font-size: 18px;
+            color: var(--neon-purple);
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+        .message {
+            font-size: 15px;
+            color: var(--muted);
+            line-height: 1.9;
+            margin-bottom: 28px;
+        }
+        .message strong { color: var(--neon-cyan); }
+        .btn {
+            display: inline-block;
+            padding: 12px 32px;
+            background: var(--neon-cyan);
+            color: #0a0a0a;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 900;
+            font-size: 15px;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+        .btn:hover { transform: translateY(-2px); opacity: 0.9; }
+        .lang-link {
+            display: block;
+            margin-top: 16px;
+            color: var(--muted);
+            font-size: 13px;
+            text-decoration: underline;
+        }
+        @media (max-width: 500px) {
+            .code { font-size: 90px; letter-spacing: 6px; }
+            .image-wrapper img { width: 240px; }
+        }
+    </style>
+
+</head>
+<body>
+    <div class="container">
+        <div class="image-wrapper">
+            <img src="404.png" alt="404">
+        </div>
+        <div class="code-wrapper">
+            <div class="code" data-text="404">404</div>
+        </div>
+        <div class="subtitle">⚠️ MATRIX ERROR</div>
+        <div class="message">It seems you got lost in a <strong>parallel dimension</strong>...<br>This page doesn't exist in the Matrix.</div>
+        <a href="index.html" class="btn">🚪 Return to Reality</a>
+        <a href="fa.404.html" class="lang-link">فارسی</a>
+    </div>
+</body>
+</html>

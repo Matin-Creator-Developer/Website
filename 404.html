@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>404 | Redirecting...</title>
+    <script>
+        const lang = (navigator.language || navigator.userLanguage || "fa").toLowerCase();
+        const isFa = lang.startsWith("fa");
+        window.location.replace(isFa ? "fa.404.html" : "en.404.html");
+    </script>
+    <meta http-equiv="refresh" content="0; url=fa.404.html">
+</head>
+<body>
+    <p>در حال انتقال به صفحه 404...</p>
+</body>
+</html>
