@@ -26,8 +26,35 @@
             align-items: center;
             justify-content: center;
             padding: 20px;
+            overflow: hidden;
         }
-        .container { text-align: center; max-width: 600px; width: 100%; }
+        /* افکت نویز و خطوط اسکن */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0,0,0,0.15) 0px,
+                rgba(0,0,0,0.15) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            pointer-events: none;
+            z-index: 1;
+            animation: scanlines 8s linear infinite;
+        }
+        @keyframes scanlines {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 100px; }
+        }
+        .container {
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            position: relative;
+            z-index: 2;
+        }
         .image-wrapper { margin-bottom: 20px; }
         .image-wrapper img {
             max-width: 100%;
@@ -36,40 +63,61 @@
             border-radius: 16px;
             box-shadow: 0 0 40px rgba(0, 245, 212, 0.2);
         }
-        .code-wrapper { position: relative; display: inline-block; margin-bottom: 10px; }
+        .code-wrapper {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
         .code {
             font-size: 120px;
             font-weight: 900;
             color: var(--neon-cyan);
             letter-spacing: 8px;
             text-shadow: 0 0 25px rgba(0, 245, 212, 0.7);
-            animation: glitch 2s infinite;
+            animation: glitch 1s infinite steps(2);
             position: relative;
         }
         .code::before, .code::after {
             content: attr(data-text);
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
-            opacity: 0.8;
+            opacity: 0.9;
         }
-        .code::before { color: var(--neon-red); animation: glitch-red 1.8s infinite linear alternate; }
-        .code::after { color: var(--neon-blue); animation: glitch-blue 1.5s infinite linear alternate; }
+        .code::before {
+            color: var(--neon-red);
+            animation: glitch-red 0.8s infinite linear alternate;
+        }
+        .code::after {
+            color: var(--neon-blue);
+            animation: glitch-blue 0.7s infinite linear alternate;
+        }
         @keyframes glitch {
             0%, 100% { transform: translate(0); }
-            20% { transform: translate(-3px, 2px); }
-            40% { transform: translate(3px, -2px); }
-            60% { transform: translate(-2px, 2px); }
-            80% { transform: translate(2px, -2px); }
+            20% { transform: translate(-5px, 3px); }
+            40% { transform: translate(5px, -3px); }
+            60% { transform: translate(-3px, 3px); }
+            80% { transform: translate(3px, -3px); }
         }
         @keyframes glitch-red {
-            0%, 100% { transform: translate(-4px, 2px); clip-path: inset(20% 0 40% 0); }
-            30% { transform: translate(4px, -2px); clip-path: inset(60% 0 10% 0); }
-            60% { transform: translate(-2px, 0); clip-path: inset(10% 0 70% 0); }
+            0%, 100% { transform: translate(-6px, 3px); clip-path: inset(10% 0 60% 0); }
+            25% { transform: translate(6px, -3px); clip-path: inset(60% 0 10% 0); }
+            50% { transform: translate(-4px, 0); clip-path: inset(20% 0 50% 0); }
+            75% { transform: translate(4px, 3px); clip-path: inset(50% 0 20% 0); }
         }
         @keyframes glitch-blue {
-            0%, 100% { transform: translate(4px, -2px); clip-path: inset(40% 0 30% 0); }
-            30% { transform: translate(-4px, 2px); clip-path: inset(10% 0 60% 0); }
-            60% { transform: translate(2px, 0); clip-path: inset(70% 0 10% 0); }
+            0%, 100% { transform: translate(6px, -3px); clip-path: inset(40% 0 30% 0); }
+            25% { transform: translate(-6px, 3px); clip-path: inset(10% 0 60% 0); }
+            50% { transform: translate(4px, 0); clip-path: inset(70% 0 10% 0); }
+            75% { transform: translate(-4px, -3px); clip-path: inset(30% 0 40% 0); }
+        }
+        /* افکت تلویزیون قدیمی: لرزش تصادفی */
+        .container { animation: tv-shake 0.15s infinite; }
+        @keyframes tv-shake {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(-1px, 1px); }
+            50% { transform: translate(1px, -1px); }
+            75% { transform: translate(-1px, -1px); }
+            100% { transform: translate(1px, 1px); }
         }
         .subtitle {
             font-size: 18px;
