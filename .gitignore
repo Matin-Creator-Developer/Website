@@ -1,0 +1,8 @@
+.cf_config
+worker.js
+worker.js.bak
+worker.ts
+node_modules/
+package.json
+package-lock.json
+tsconfig.json
