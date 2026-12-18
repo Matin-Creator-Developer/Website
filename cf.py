@@ -21,6 +21,7 @@ console = Console()
 HERE = Path(__file__).resolve().parent
 CONFIG_FILE = HERE / ".cf_config"
 WORKER_FILE = HERE / "worker.js"
+BUILD_FILE = HERE / "dist" / "worker.js"
 TS_FILE = HERE / "worker.ts"
 BACKUP_FILE = HERE / "worker.js.bak"
 WORKER_NAME = "my-website"
@@ -79,6 +80,8 @@ def build_metadata_from_settings(settings: dict) -> dict:
         "compatibility_date": settings.get("compatibility_date"),
         "compatibility_flags": settings.get("compatibility_flags", []),
         "bindings": [],
+        "keep_bindings": ["secret_text"],
+        "keep_assets": True,
     }
     for b in settings.get("bindings", []):
         btype = b.get("type")
@@ -104,8 +107,7 @@ def build_metadata_from_settings(settings: dict) -> dict:
         elif btype == "analytics_engine":
             entry["dataset"] = b.get("dataset")
         elif btype in ("assets", "version_metadata"):
-            # asset bindings رو CF از فیلد جدا مدیریت می‌کنه، اینجا نادیده بگیر
-            continue
+            pass
         else:
             # نوع ناشناخته: فقط همون چیزی که هست رو نگه دار
             for k, v in b.items():
@@ -195,55 +197,160 @@ def diff():
 
 @app.command()
 def push(
-    skip_backup: bool = typer.Option(False, "--skip-backup", help="بکاپ نگیر از نسخه‌ی فعلی"),
-    force: bool = typer.Option(False, "--force", help="بدون تایید آپلود کن"),
+    skip_check: bool = typer.Option(
+        False,
+        "--skip-check",
+        help="چک جداگانه TS را رد کن؛ Build همچنان انجام می‌شود",
+    ),
 ):
-    """آپلود worker.js به Cloudflare (با حفظ کامل D1 و secrets)"""
-    acc_id, token = load_config()
-    if not WORKER_FILE.exists():
-        console.print("[bold red]❌ worker.js وجود نداره. اول pull بزن.[/bold red]")
+    """Build و آپلود نسخه TypeScript به Cloudflare با بکاپ اجباری."""
+
+    if not TS_FILE.exists():
+        console.print("[bold red]❌ worker.ts وجود ندارد.[/bold red]")
         raise typer.Exit(1)
 
-    # ۱. بکاپ از نسخه‌ی فعلی روی سرور
-    if not skip_backup:
-        console.print("[cyan]در حال گرفتن بکاپ از نسخه‌ی فعلی سرور ...[/cyan]")
-        try:
-            current = fetch_worker_code(acc_id, token)
-            BACKUP_FILE.write_bytes(current)
-            console.print(f"[dim]بکاپ: {BACKUP_FILE} ({len(current)} بایت)[/dim]")
-        except Exception as e:
-            console.print(f"[bold yellow]⚠️ بکاپ نشد: {e}[/bold yellow]")
+    # ۱. بررسی جداگانه TypeScript
+    if not skip_check:
+        tsc_bin = HERE / "node_modules" / ".bin" / "tsc"
 
-    # ۲. خواندن settings فعلی برای حفظ compatibility_date و bindings
-    console.print("[cyan]در حال خواندن تنظیمات فعلی ...[/cyan]")
-    settings = fetch_worker_settings(acc_id, token)
-    meta = build_metadata_from_settings(settings)
+        if not tsc_bin.exists():
+            console.print(
+                "[bold red]❌ TypeScript نصب نیست. npm install اجرا کن.[/bold red]"
+            )
+            raise typer.Exit(1)
 
-    console.print(f"[dim]compatibility_date: {meta['compatibility_date']}[/dim]")
-    console.print(f"[dim]bindings: {[b['name'] + ':' + b['type'] for b in meta['bindings']]}[/dim]")
+        console.print("[cyan]در حال بررسی TypeScript ...[/cyan]")
 
+        proc = subprocess.run(
+            [str(tsc_bin), "--noEmit"],
+            cwd=str(HERE),
+            capture_output=True,
+            text=True,
+        )
 
-    # ۳. آپلود
-    code = WORKER_FILE.read_bytes()
-    console.print(f"[cyan]در حال آپلود ({len(code)} بایت) ... 🚀[/cyan]")
-    url = f"{API_BASE}/accounts/{acc_id}/workers/scripts/{WORKER_NAME}"
+        if proc.returncode != 0:
+            console.print("[bold red]❌ خطای TypeScript؛ Deploy لغو شد.[/bold red]")
+            if proc.stdout:
+                console.print(proc.stdout[:4000])
+            if proc.stderr:
+                console.print(proc.stderr[:4000])
+            raise typer.Exit(1)
+
+        console.print("[bold green]✅ بررسی TypeScript موفق بود.[/bold green]")
+
+    # ۲. Build واقعی
+    console.print("[cyan]در حال ساخت dist/worker.js ...[/cyan]")
+
+    build = subprocess.run(
+        ["npm", "run", "build"],
+        cwd=str(HERE),
+        capture_output=True,
+        text=True,
+    )
+
+    if build.returncode != 0:
+        console.print("[bold red]❌ Build ناموفق؛ آپلود لغو شد.[/bold red]")
+        if build.stdout:
+            console.print(build.stdout[-5000:])
+        if build.stderr:
+            console.print(build.stderr[-5000:])
+        raise typer.Exit(1)
+
+    if not BUILD_FILE.is_file() or BUILD_FILE.stat().st_size == 0:
+        console.print("[bold red]❌ خروجی Build معتبر نیست.[/bold red]")
+        raise typer.Exit(1)
+
+    console.print(
+        f"[green]✅ Build آماده است: {BUILD_FILE} "
+        f"({BUILD_FILE.stat().st_size} bytes)[/green]"
+    )
+
+    # ۳. دریافت تنظیمات اتصال
+    acc_id, token = load_config()
+
+    # ۴. بکاپ اجباری؛ شکست آن باید Deploy را متوقف کند.
+    console.print("[cyan]در حال بکاپ از نسخه فعلی Cloudflare ...[/cyan]")
+
+    try:
+        current = fetch_worker_code(acc_id, token)
+        BACKUP_FILE.parent.mkdir(parents=True, exist_ok=True)
+        BACKUP_FILE.write_bytes(current)
+    except Exception as e:
+        console.print(f"[bold red]❌ بکاپ ناموفق بود: {e}[/bold red]")
+        raise typer.Exit(1)
+
+    console.print(
+        f"[green]✅ بکاپ ذخیره شد: {BACKUP_FILE} "
+        f"({len(current)} bytes)[/green]"
+    )
+
+    # ۵. دریافت تنظیمات فعلی
+    console.print("[cyan]در حال خواندن تنظیمات Worker ...[/cyan]")
+
+    try:
+        settings = fetch_worker_settings(acc_id, token)
+        meta = build_metadata_from_settings(settings)
+    except Exception as e:
+        console.print(f"[bold red]❌ دریافت تنظیمات ناموفق بود: {e}[/bold red]")
+        raise typer.Exit(1)
+
+    console.print(
+        f"[dim]compatibility_date: {meta.get('compatibility_date')}[/dim]"
+    )
+
+    console.print(
+        f"[dim]bindings: "
+        f"{[b.get('name') + ':' + b.get('type') for b in meta['bindings']]}[/dim]"
+    )
+
+    # ۶. آپلود خروجی Build
+    code = BUILD_FILE.read_bytes()
+
+    url = (
+        f"{API_BASE}/accounts/{acc_id}/workers/scripts/{WORKER_NAME}"
+    )
+
     files = {
-        "metadata": (None, json.dumps(meta), "application/json"),
-        "worker.js": ("worker.js", code, "application/javascript+module"),
+        "metadata": (
+            None,
+            json.dumps(meta),
+            "application/json",
+        ),
+        "worker.js": (
+            "worker.js",
+            code,
+            "application/javascript+module",
+        ),
     }
-    res = requests.put(url, headers=auth_headers(token), files=files)
-    if res.status_code == 200 and res.json().get("success"):
-        console.print("[bold green]🔥 worker با موفقیت آپدیت شد![/bold green]")
+
+    console.print(f"[cyan]در حال آپلود ({len(code)} bytes) ...[/cyan]")
+
+    try:
+        res = requests.put(
+            url,
+            headers=auth_headers(token),
+            files=files,
+            timeout=120,
+        )
+        result = res.json()
+    except Exception as e:
+        console.print(f"[bold red]❌ خطای ارتباط با Cloudflare: {e}[/bold red]")
+        console.print(f"[yellow]بکاپ موجود است: {BACKUP_FILE}[/yellow]")
+        raise typer.Exit(1)
+
+    if res.ok and result.get("success"):
+        console.print("[bold green]🔥 Worker با موفقیت Deploy شد.[/bold green]")
         console.print("[dim]بررسی: curl https://backend.matin-mohammadi.ir/[/dim]")
     else:
-        console.print(f"[bold red]❌ آپلود FAIL شد — HTTP {res.status_code}[/bold red]")
-        console.print("[bold yellow]━━━ پاسخ کامل سرور ━━━[/bold yellow]")
+        console.print(
+            f"[bold red]❌ آپلود ناموفق بود — HTTP {res.status_code}[/bold red]"
+        )
         try:
-            console.print_json(data=res.json())
+            console.print_json(data=result)
         except Exception:
             console.print(res.text)
-        console.print("[bold yellow]━━━━━━━━━━━━━━━━━━━━━━[/bold yellow]")
-        console.print(f"[dim]بکاپ محلی: {BACKUP_FILE}[/dim]")
+
+        console.print(f"[yellow]بکاپ موجود است: {BACKUP_FILE}[/yellow]")
         raise typer.Exit(1)
 
 

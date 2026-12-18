@@ -1,0 +1,24 @@
+{
+  "name": "matrix-site",
+  "version": "1.0.0",
+  "description": "",
+  "main": "script.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "tsc -p tsconfig.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Matin-Creator-Developer/Website.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Matin-Creator-Developer/Website/issues"
+  },
+  "homepage": "https://github.com/Matin-Creator-Developer/Website#readme",
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261216.1",
+    "typescript": "^5.6.3"
+  }
+}

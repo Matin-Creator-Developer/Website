@@ -1,8 +1,14 @@
+# Cloudflare credentials
 .cf_config
+
+# Local generated Worker files
 worker.js
 worker.js.bak
-worker.ts
+dist/
+
+# Dependencies
 node_modules/
-package.json
-package-lock.json
-tsconfig.json
+
+# Local environment files
+.env
+.env.*
