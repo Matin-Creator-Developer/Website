@@ -12,3 +12,14 @@ node_modules/
 # Local environment files
 .env
 .env.*
+__pycache__/
+*.py[cod]
+*.bak
+backup.py.*
+*.safety_*
+*.buggy
+*.previous
+*.before_minute
+*.pre_parentheses_*
+node_modules/
+dist/
