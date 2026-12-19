@@ -1,0 +1,285 @@
+#!/usr/bin/env python3
+import os
+import sys
+import json
+import stat
+import shutil
+import hashlib
+import argparse
+from pathlib import Path
+from datetime import datetime
+
+PROJECT = Path(__file__).resolve().parent
+BACKUP_ROOT = Path.home() / "backups" / "Website"
+SNAPSHOTS = BACKUP_ROOT / "snapshots"
+LATEST = BACKUP_ROOT / "latest"
+LOG_DIR = BACKUP_ROOT / "logs"
+LOG_FILE = LOG_DIR / "backup.log"
+
+EXCLUDED_DIRS = {
+    ".git", "node_modules", "__pycache__",
+    ".pytest_cache", ".mypy_cache", ".venv",
+    "venv", ".idea", ".vscode"
+}
+EXCLUDED_FILES = {".DS_Store"}
+EXCLUDED_SUFFIXES = {".pyc", ".pyo"}
+
+def secure_dir(path):
+    path.mkdir(parents=True, exist_ok=True)
+    try:
+        path.chmod(0o700)
+    except OSError:
+        pass
+
+def log(message):
+    secure_dir(LOG_DIR)
+    line = f"[{datetime.now().isoformat(timespec='seconds')}] {message}"
+    print(line)
+    with LOG_FILE.open("a", encoding="utf-8") as f:
+        f.write(line + "\n")
+    try:
+        LOG_FILE.chmod(0o600)
+    except OSError:
+        pass
+
+def sha256(path):
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+def should_skip(path):
+    if path.name in EXCLUDED_FILES:
+        return True
+    if path.suffix in EXCLUDED_SUFFIXES:
+        return True
+    return False
+
+def copy_project(destination):
+    destination.mkdir(parents=True, exist_ok=True)
+
+    for current, dirs, files in os.walk(PROJECT, followlinks=False):
+        current_path = Path(current)
+
+        dirs[:] = [
+            d for d in dirs
+            if d not in EXCLUDED_DIRS
+            and not (current_path / d).is_symlink()
+        ]
+
+        relative = current_path.relative_to(PROJECT)
+        target_dir = destination / relative
+        target_dir.mkdir(parents=True, exist_ok=True)
+
+        for filename in files:
+            source = current_path / filename
+
+            if source.is_symlink() or should_skip(source):
+                continue
+
+            relative_file = source.relative_to(PROJECT)
+            target = destination / relative_file
+            target.parent.mkdir(parents=True, exist_ok=True)
+
+            shutil.copy2(source, target)
+
+            try:
+                target.chmod(0o600)
+            except OSError:
+                pass
+
+    for current, dirs, files in os.walk(destination):
+        try:
+            Path(current).chmod(0o700)
+        except OSError:
+            pass
+
+def make_manifest(folder):
+    entries = []
+
+    for path in sorted(folder.rglob("*")):
+        if path.is_file() and path.name != "manifest.json":
+            entries.append({
+                "path": str(path.relative_to(folder)),
+                "size": path.stat().st_size,
+                "sha256": sha256(path)
+            })
+
+    manifest = {
+        "project": PROJECT.name,
+        "created_at": datetime.now().astimezone().isoformat(),
+        "files_count": len(entries),
+        "files": entries
+    }
+
+    manifest_path = folder / "manifest.json"
+    manifest_path.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2),
+        encoding="utf-8"
+    )
+
+    try:
+        manifest_path.chmod(0o600)
+    except OSError:
+        pass
+
+def replace_directory(staging, target):
+    old = target.with_name(target.name + ".old")
+
+    if old.exists():
+        shutil.rmtree(old)
+
+    if target.exists():
+        target.rename(old)
+
+    try:
+        staging.rename(target)
+    except Exception:
+        if old.exists() and not target.exists():
+            old.rename(target)
+        raise
+
+    if old.exists():
+        shutil.rmtree(old)
+
+def backup():
+    secure_dir(BACKUP_ROOT)
+    secure_dir(SNAPSHOTS)
+    secure_dir(LOG_DIR)
+
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    snapshot = SNAPSHOTS / stamp
+    temp_snapshot = SNAPSHOTS / (".tmp_" + stamp)
+
+    if snapshot.exists():
+        raise RuntimeError("Snapshot with this timestamp already exists.")
+
+    try:
+        log("Starting project backup.")
+        copy_project(temp_snapshot)
+        make_manifest(temp_snapshot)
+        temp_snapshot.rename(snapshot)
+
+        temp_latest = BACKUP_ROOT / ".latest_tmp"
+        if temp_latest.exists():
+            shutil.rmtree(temp_latest)
+
+        copy_project(temp_latest)
+        make_manifest(temp_latest)
+        replace_directory(temp_latest, LATEST)
+
+        log(f"Backup completed: {snapshot}")
+        log(f"Latest synchronized: {LATEST}")
+        print("\nSnapshot:", snapshot)
+        print("Latest:", LATEST)
+
+    except Exception:
+        if temp_snapshot.exists():
+            shutil.rmtree(temp_snapshot, ignore_errors=True)
+        log("ERROR: Backup failed.")
+        raise
+
+def list_snapshots():
+    if not SNAPSHOTS.exists():
+        print("No snapshots found.")
+        return
+
+    items = sorted(
+        p for p in SNAPSHOTS.iterdir()
+        if p.is_dir() and not p.name.startswith(".tmp_")
+    )
+
+    if not items:
+        print("No snapshots found.")
+        return
+
+    print("Available snapshots:\n")
+    for item in items:
+        manifest = item / "manifest.json"
+        count = "unknown"
+        if manifest.exists():
+            try:
+                count = json.loads(
+                    manifest.read_text(encoding="utf-8")
+                ).get("files_count", "unknown")
+            except Exception:
+                pass
+        print(f"{item.name}  |  {count} files")
+
+def restore(snapshot_name):
+    snapshot = (SNAPSHOTS / snapshot_name).resolve()
+
+    if snapshot.parent != SNAPSHOTS.resolve() or not snapshot.is_dir():
+        raise ValueError("Invalid snapshot name.")
+
+    manifest_path = snapshot / "manifest.json"
+    if not manifest_path.is_file():
+        raise ValueError("Snapshot manifest is missing.")
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+    print(f"Snapshot: {snapshot_name}")
+    print(f"Files: {manifest.get('files_count', 'unknown')}")
+    print("Restore will overwrite matching project files.")
+    print("Extra files in the current project will NOT be deleted.")
+
+    answer = input("Continue? Type RESTORE: ")
+    if answer != "RESTORE":
+        print("Restore cancelled.")
+        return
+
+    print("\nCreating safety backup before restore...")
+    backup()
+
+    restored = 0
+
+    for entry in manifest.get("files", []):
+        relative = Path(entry["path"])
+
+        if relative.is_absolute() or ".." in relative.parts:
+            raise ValueError("Unsafe path in manifest.")
+
+        if ".git" in relative.parts:
+            continue
+
+        source = snapshot / relative
+        target = PROJECT / relative
+
+        if not source.is_file():
+            raise ValueError(f"Missing snapshot file: {relative}")
+
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+        restored += 1
+
+    log(f"Restore completed from {snapshot_name}: {restored} files.")
+    print(f"\nRestore completed. {restored} files restored.")
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Local backup and restore for matrix-site"
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("backup", help="Create snapshot and update latest")
+    sub.add_parser("list", help="List available snapshots")
+
+    restore_parser = sub.add_parser("restore", help="Restore a snapshot")
+    restore_parser.add_argument("snapshot", help="Snapshot timestamp")
+
+    args = parser.parse_args()
+
+    try:
+        if args.command == "backup":
+            backup()
+        elif args.command == "list":
+            list_snapshots()
+        elif args.command == "restore":
+            restore(args.snapshot)
+    except Exception as error:
+        print(f"ERROR: {type(error).__name__}: {error}")
+        sys.exit(1)
+
+if __name__ == "__main__":
+    main()

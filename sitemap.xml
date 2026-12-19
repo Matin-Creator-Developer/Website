@@ -1,63 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://matin-mohammadi.ir/en.about.html</loc>
+    <loc>https://matin-mohammadi.ir/en.about</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://matin-mohammadi.ir/en.blogs.html</loc>
+    <loc>https://matin-mohammadi.ir/en.blogs</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://matin-mohammadi.ir/en.contact.html</loc>
+    <loc>https://matin-mohammadi.ir/en.contact</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://matin-mohammadi.ir/en.home.html</loc>
+    <loc>https://matin-mohammadi.ir/en.home</loc>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://matin-mohammadi.ir/en.projects.html</loc>
+    <loc>https://matin-mohammadi.ir/en.projects</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://matin-mohammadi.ir/en.skills.html</loc>
+    <loc>https://matin-mohammadi.ir/en.skills</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://matin-mohammadi.ir/en.support.html</loc>
+    <loc>https://matin-mohammadi.ir/en.support</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://matin-mohammadi.ir/fa.about.html</loc>
+    <loc>https://matin-mohammadi.ir/fa.about</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://matin-mohammadi.ir/fa.blogs.html</loc>
+    <loc>https://matin-mohammadi.ir/fa.blogs</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://matin-mohammadi.ir/fa.contact.html</loc>
+    <loc>https://matin-mohammadi.ir/fa.contact</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://matin-mohammadi.ir/fa.home.html</loc>
+    <loc>https://matin-mohammadi.ir/fa.home</loc>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://matin-mohammadi.ir/fa.projects.html</loc>
+    <loc>https://matin-mohammadi.ir/fa.projects</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://matin-mohammadi.ir/fa.skills.html</loc>
+    <loc>https://matin-mohammadi.ir/fa.skills</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://matin-mohammadi.ir/fa.support.html</loc>
+    <loc>https://matin-mohammadi.ir/fa.support</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://matin-mohammadi.ir/index.html</loc>
+    <loc>https://matin-mohammadi.ir/index</loc>
     <priority>1.0</priority>
   </url>
 </urlset>
