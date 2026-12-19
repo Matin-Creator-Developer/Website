@@ -432,6 +432,9 @@ body.home-body {
 }
 
 /* Individual Portal Button Accents (hinting at each subpage's light theme) */
+.portal-blogs { border-color: rgba(225, 29, 72, 0.45); }
+.portal-blogs .p-icon { background: rgba(225, 29, 72, 0.2); }
+.portal-blogs:hover { box-shadow: 0 10px 26px rgba(225, 29, 72, 0.25); border-color: #fb7185; }
 .portal-projects { border-color: rgba(14, 165, 233, 0.45); }
 .portal-projects .p-icon { background: rgba(14, 165, 233, 0.2); }
 .portal-projects:hover { box-shadow: 0 10px 26px rgba(14, 165, 233, 0.25); border-color: #38bdf8; }
@@ -1042,10 +1045,6 @@ body.theme-blogs {
     --accent-border: #fecdd3;
     --hero-grad: linear-gradient(135deg, #e11d48, #be123c);
 }
-
-.portal-blogs { border-color: rgba(225, 29, 72, 0.45); }
-.portal-blogs .p-icon { background: rgba(225, 29, 72, 0.2); }
-.portal-blogs:hover { box-shadow: 0 10px 26px rgba(225, 29, 72, 0.25); border-color: #fb7185; }
 
 .blog-rules-list {
     margin-top: 12px;
