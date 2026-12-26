@@ -216,54 +216,7 @@ function initReveal() {
     items.forEach(el => observer.observe(el));
 }
 
-// 404 redirect (language detect)
-if (location.pathname.endsWith('/404.html')) {
-    const lang = (navigator.language || 'fa').toLowerCase();
-    location.replace(lang.startsWith('fa') ? 'fa.404.html' : 'en.404.html');
-}
-
-// Image error -> hide
-document.querySelectorAll('img').forEach(img => {
-    img.addEventListener('error', () => img.style.display = 'none');
-});
-
-// Coming soon buttons
-document.addEventListener('click', e => {
-    if (e.target.closest('.btn-soon')) e.preventDefault();
-});
-
-// 404 sound toggle
-document.addEventListener('DOMContentLoaded', () => {
-    const v = document.getElementById('glitch-video');
-    const btn = document.getElementById('sound-btn');
-    if (!v || !btn) return;
-
-    // شروع با صدا
-    v.muted = false;
-    v.volume = 1;
-
-    // تلاش برای پخش خودکار با صدا (اکثر مرورگرها بلاک می‌کنن تا کاربر کلیک کنه)
-    const tryPlay = () => v.play().catch(() => {
-        // اگه بلاک شد، بی‌صدا پخش کن
-        v.muted = true;
-        btn.textContent = '🔇';
-        v.play().catch(() => {});
-    });
-    tryPlay();
-
-    btn.addEventListener('click', () => {
-        if (v.muted) {
-            v.muted = false;
-            btn.textContent = '🔊';
-            v.play().catch(() => {});
-        } else {
-            v.muted = true;
-            btn.textContent = '🔇';
-        }
-    });
-});
-
-// 404 sound control (starts muted)
+// === 404: sound toggle (starts muted) ===
 document.addEventListener('DOMContentLoaded', () => {
     const v = document.getElementById('glitch-video');
     const btn = document.getElementById('sound-btn');
@@ -282,4 +235,16 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.textContent = '🔇';
         }
     });
+});
+
+// === Global: image error -> hide ===
+document.addEventListener('error', e => {
+    if (e.target && e.target.tagName === 'IMG') {
+        e.target.style.display = 'none';
+    }
+}, true);
+
+// === Global: coming soon buttons ===
+document.addEventListener('click', e => {
+    if (e.target.closest('.btn-soon')) e.preventDefault();
 });
