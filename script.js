@@ -262,3 +262,24 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
+
+// 404 sound control (starts muted)
+document.addEventListener('DOMContentLoaded', () => {
+    const v = document.getElementById('glitch-video');
+    const btn = document.getElementById('sound-btn');
+    if (!v || !btn) return;
+
+    v.muted = true;
+    btn.textContent = '🔇';
+
+    btn.addEventListener('click', () => {
+        if (v.muted) {
+            v.muted = false;
+            btn.textContent = '🔊';
+            v.play().catch(() => {});
+        } else {
+            v.muted = true;
+            btn.textContent = '🔇';
+        }
+    });
+});
