@@ -23,3 +23,6 @@ backup.py.*
 *.pre_parentheses_*
 node_modules/
 dist/
+*.backup
+worker.js.*.backup
+worker.js.my-website.backup
