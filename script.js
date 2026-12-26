@@ -216,27 +216,6 @@ function initReveal() {
     items.forEach(el => observer.observe(el));
 }
 
-// === 404: sound toggle (starts muted) ===
-document.addEventListener('DOMContentLoaded', () => {
-    const v = document.getElementById('glitch-video');
-    const btn = document.getElementById('sound-btn');
-    if (!v || !btn) return;
-
-    v.muted = true;
-    btn.textContent = '🔇';
-
-    btn.addEventListener('click', () => {
-        if (v.muted) {
-            v.muted = false;
-            btn.textContent = '🔊';
-            v.play().catch(() => {});
-        } else {
-            v.muted = true;
-            btn.textContent = '🔇';
-        }
-    });
-});
-
 // === Global: image error -> hide ===
 document.addEventListener('error', e => {
     if (e.target && e.target.tagName === 'IMG') {
@@ -247,4 +226,32 @@ document.addEventListener('error', e => {
 // === Global: coming soon buttons ===
 document.addEventListener('click', e => {
     if (e.target.closest('.btn-soon')) e.preventDefault();
+});
+
+// === 404: sound toggle ===
+document.addEventListener('DOMContentLoaded', () => {
+    const v = document.getElementById('glitch-video');
+    const btn = document.getElementById('sound-btn');
+    if (!v || !btn) return;
+
+    // شروع: بی‌صدا. روی دکمه 🔊 هست یعنی «بزن تا صدا پخش شه»
+    v.muted = true;
+    btn.textContent = '🔊';
+    btn.setAttribute('aria-label', 'Play sound');
+
+    btn.addEventListener('click', () => {
+        if (v.muted) {
+            // صدا روشن
+            v.muted = false;
+            v.volume = 1;
+            btn.textContent = '🔇';
+            btn.setAttribute('aria-label', 'Mute sound');
+            v.play().catch(() => {});
+        } else {
+            // صدا خاموش
+            v.muted = true;
+            btn.textContent = '🔊';
+            btn.setAttribute('aria-label', 'Play sound');
+        }
+    });
 });
