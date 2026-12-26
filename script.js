@@ -231,3 +231,34 @@ document.querySelectorAll('img').forEach(img => {
 document.addEventListener('click', e => {
     if (e.target.closest('.btn-soon')) e.preventDefault();
 });
+
+// 404 sound toggle
+document.addEventListener('DOMContentLoaded', () => {
+    const v = document.getElementById('glitch-video');
+    const btn = document.getElementById('sound-btn');
+    if (!v || !btn) return;
+
+    // شروع با صدا
+    v.muted = false;
+    v.volume = 1;
+
+    // تلاش برای پخش خودکار با صدا (اکثر مرورگرها بلاک می‌کنن تا کاربر کلیک کنه)
+    const tryPlay = () => v.play().catch(() => {
+        // اگه بلاک شد، بی‌صدا پخش کن
+        v.muted = true;
+        btn.textContent = '🔇';
+        v.play().catch(() => {});
+    });
+    tryPlay();
+
+    btn.addEventListener('click', () => {
+        if (v.muted) {
+            v.muted = false;
+            btn.textContent = '🔊';
+            v.play().catch(() => {});
+        } else {
+            v.muted = true;
+            btn.textContent = '🔇';
+        }
+    });
+});
