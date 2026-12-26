@@ -234,23 +234,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const btn = document.getElementById('sound-btn');
     if (!v || !btn) return;
 
-    // شروع: بی‌صدا. روی دکمه 🔊 هست یعنی «بزن تا صدا پخش شه»
+    // شروع: بی‌صدا. ایموجی: 🔇 (یعنی «بزن تا صدا بیاد»)
     v.muted = true;
-    btn.textContent = '🔊';
+    btn.textContent = '🔇';
     btn.setAttribute('aria-label', 'Play sound');
 
     btn.addEventListener('click', () => {
         if (v.muted) {
-            // صدا روشن
             v.muted = false;
             v.volume = 1;
-            btn.textContent = '🔇';
+            btn.textContent = '🔊';   // صدا پخش → «بزن تا قطع بشه»
             btn.setAttribute('aria-label', 'Mute sound');
             v.play().catch(() => {});
         } else {
-            // صدا خاموش
             v.muted = true;
-            btn.textContent = '🔊';
+            btn.textContent = '🔇';   // صدا قطع → «بزن تا پخش شه»
             btn.setAttribute('aria-label', 'Play sound');
         }
     });
