@@ -1262,3 +1262,14 @@ body.theme-404::after,
 .nav-brand-text { display:flex; flex-direction:column; line-height:1.2; }
 .nav-brand-title { font-weight:900; font-size:1.1em; }
 .nav-brand-sub { font-size:0.65em; font-weight:400; color:var(--text-muted); }
+
+
+/* === Extracted inline styles === */
+.inl-6841118b { margin-bottom:20px; }
+.inl-157a9c70 { margin-bottom:14px; }
+.inl-92d17336 { margin-top:10px; }
+.inl-f4e33083 { margin-top:14px; }
+.inl-d52e682c { background:#229ED9;color:#fff; }
+.inl-752d46fe { border: 2px solid #7c3aed; background: linear-gradient(135deg, rgba(124, 58, 237, 0.08), rgba(0, 245, 212, 0.08)); }
+.inl-852b93de { margin-top: 12px; font-size: 0.9em; color: #666; }
+.inl-7b79dfd4 { background:#00B894;color:#fff; }
