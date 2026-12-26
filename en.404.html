@@ -6,159 +6,11 @@
     <title>404 | Lost in the Matrix</title>
     <link rel="icon" type="image/jpeg" href="logo.jpg">
 
-    <style>
-        :root {
-            --bg: #0a0a0a;
-            --neon-cyan: #00f5d4;
-            --neon-purple: #9b5de5;
-            --neon-red: #ff2a6d;
-            --neon-blue: #2a6df4;
-            --text: #f8fafc;
-            --muted: #94a3b8;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: 'Segoe UI', Tahoma, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            overflow: hidden;
-        }
-        /* افکت نویز و خطوط اسکن */
-        body::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            background: repeating-linear-gradient(
-                0deg,
-                rgba(0,0,0,0.15) 0px,
-                rgba(0,0,0,0.15) 1px,
-                transparent 1px,
-                transparent 3px
-            );
-            pointer-events: none;
-            z-index: 1;
-            animation: scanlines 8s linear infinite;
-        }
-        @keyframes scanlines {
-            0% { background-position: 0 0; }
-            100% { background-position: 0 100px; }
-        }
-        .container {
-            text-align: center;
-            max-width: 600px;
-            width: 100%;
-            position: relative;
-            z-index: 2;
-        }
-        .image-wrapper { margin-bottom: 20px; }
-        .image-wrapper img {
-            max-width: 100%;
-            width: 320px;
-            height: auto;
-            border-radius: 16px;
-            box-shadow: 0 0 40px rgba(0, 245, 212, 0.2);
-        }
-        .code-wrapper {
-            position: relative;
-            display: inline-block;
-            margin-bottom: 10px;
-        }
-        .code {
-            font-size: 120px;
-            font-weight: 900;
-            color: var(--neon-cyan);
-            letter-spacing: 8px;
-            text-shadow: 0 0 25px rgba(0, 245, 212, 0.7);
-            animation: glitch 1s infinite steps(2);
-            position: relative;
-        }
-        .code::before, .code::after {
-            content: attr(data-text);
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            opacity: 0.9;
-        }
-        .code::before {
-            color: var(--neon-red);
-            animation: glitch-red 0.8s infinite linear alternate;
-        }
-        .code::after {
-            color: var(--neon-blue);
-            animation: glitch-blue 0.7s infinite linear alternate;
-        }
-        @keyframes glitch {
-            0%, 100% { transform: translate(0); }
-            20% { transform: translate(-5px, 3px); }
-            40% { transform: translate(5px, -3px); }
-            60% { transform: translate(-3px, 3px); }
-            80% { transform: translate(3px, -3px); }
-        }
-        @keyframes glitch-red {
-            0%, 100% { transform: translate(-6px, 3px); clip-path: inset(10% 0 60% 0); }
-            25% { transform: translate(6px, -3px); clip-path: inset(60% 0 10% 0); }
-            50% { transform: translate(-4px, 0); clip-path: inset(20% 0 50% 0); }
-            75% { transform: translate(4px, 3px); clip-path: inset(50% 0 20% 0); }
-        }
-        @keyframes glitch-blue {
-            0%, 100% { transform: translate(6px, -3px); clip-path: inset(40% 0 30% 0); }
-            25% { transform: translate(-6px, 3px); clip-path: inset(10% 0 60% 0); }
-            50% { transform: translate(4px, 0); clip-path: inset(70% 0 10% 0); }
-            75% { transform: translate(-4px, -3px); clip-path: inset(30% 0 40% 0); }
-        }
-        /* افکت تلویزیون قدیمی: لرزش تصادفی */
-        .container { animation: tv-shake 0.15s infinite; }
-        @keyframes tv-shake {
-            0% { transform: translate(0, 0); }
-            25% { transform: translate(-1px, 1px); }
-            50% { transform: translate(1px, -1px); }
-            75% { transform: translate(-1px, -1px); }
-            100% { transform: translate(1px, 1px); }
-        }
-        .subtitle {
-            font-size: 18px;
-            color: var(--neon-purple);
-            font-weight: 800;
-            margin-bottom: 12px;
-        }
-        .message {
-            font-size: 15px;
-            color: var(--muted);
-            line-height: 1.9;
-            margin-bottom: 28px;
-        }
-        .message strong { color: var(--neon-cyan); }
-        .btn {
-            display: inline-block;
-            padding: 12px 32px;
-            background: var(--neon-cyan);
-            color: #0a0a0a;
-            text-decoration: none;
-            border-radius: 10px;
-            font-weight: 900;
-            font-size: 15px;
-            transition: transform 0.2s, opacity 0.2s;
-        }
-        .btn:hover { transform: translateY(-2px); opacity: 0.9; }
-        .lang-link {
-            display: block;
-            margin-top: 16px;
-            color: var(--muted);
-            font-size: 13px;
-            text-decoration: underline;
-        }
-        @media (max-width: 500px) {
-            .code { font-size: 90px; letter-spacing: 6px; }
-            .image-wrapper img { width: 240px; }
-        }
-    </style>
+    
 
+    <link rel="stylesheet" href="style.css?v=5">
 </head>
-<body>
+<body class="error-page">
     <div class="container">
         <div class="image-wrapper">
             <img src="404.png" alt="404">
@@ -171,20 +23,7 @@
         <a href="index" class="btn">🚪 Return to Reality</a>
         <a href="fa.404" class="lang-link">فارسی</a>
     </div>
-<footer class="site-footer">
-    <div class="footer-badges">
-        <a href="https://www.cloudflare.com" target="_blank" class="footer-badge-single">
-            <span>Powered by Cloudflare &amp; GitHub</span>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M17.5 19H7C3.69 19 1 16.31 1 13C1 9.69 3.69 7 7 7C7.34 7 7.67 7.03 8 7.09C9.02 5.23 10.92 4 13 4C16.31 4 19 6.69 19 10C19 10.34 18.97 10.67 18.91 11C20.68 11.22 22 12.72 22 14.5C22 17.04 19.54 19 17.5 19Z" fill="#F38020"/>
-            </svg>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 0C5.37 0 0 5.37 0 12C0 17.3 3.44 21.8 8.21 23.38C8.81 23.5 9.03 23.12 9.03 22.79C9.03 22.5 9.02 21.66 9.01 20.53C5.67 21.26 4.96 18.86 4.96 18.86C4.42 17.49 3.63 17.12 3.63 17.12C2.54 16.37 3.71 16.39 3.71 16.39C4.91 16.47 5.55 17.65 5.55 17.65C6.62 19.49 8.36 18.96 8.86 18.65C8.98 17.88 9.27 17.35 9.59 17.05C6.98 16.75 4.23 15.75 4.23 11.2C4.23 9.9 4.69 8.84 5.44 8.01C5.3 7.71 4.89 6.51 5.57 4.85C5.57 4.85 6.57 4.53 9.01 6.19C9.97 5.92 10.99 5.79 12 5.78C13.01 5.79 14.03 5.92 14.99 6.19C17.43 4.53 18.43 4.85 18.43 4.85C19.11 6.51 18.7 7.71 18.56 8.01C19.31 8.84 19.77 9.9 19.77 11.2C19.77 15.76 17.01 16.74 14.4 17.04C14.81 17.41 15.17 18.14 15.17 19.27C15.17 20.89 15.16 22.19 15.16 22.79C15.16 23.12 15.38 23.5 15.98 23.38C20.75 21.8 24 17.3 24 12C24 5.37 18.63 0 12 0Z" fill="#181717"/>
-            </svg>
-        </a>
-    </div>
-    <p class="footer-copy">&copy; 2027 | Made with ❤️ by Matin using an affordable phone and Termux</p>
-</footer>
+
 
 
 

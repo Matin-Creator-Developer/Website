@@ -215,3 +215,19 @@ function initReveal() {
 
     items.forEach(el => observer.observe(el));
 }
+
+// 404 redirect (language detect)
+if (location.pathname.endsWith('/404.html')) {
+    const lang = (navigator.language || 'fa').toLowerCase();
+    location.replace(lang.startsWith('fa') ? 'fa.404.html' : 'en.404.html');
+}
+
+// Image error -> hide
+document.querySelectorAll('img').forEach(img => {
+    img.addEventListener('error', () => img.style.display = 'none');
+});
+
+// Coming soon buttons
+document.addEventListener('click', e => {
+    if (e.target.closest('.btn-soon')) e.preventDefault();
+});
