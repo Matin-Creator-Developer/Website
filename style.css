@@ -1077,3 +1077,40 @@ body.theme-blogs {
     transform: translateY(-2px);
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
 }
+
+/* ---- Footer Single Badge (Powered by Cloudflare & GitHub) ---- */
+.footer-badges {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+}
+
+.footer-badge-single {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #ffffff;
+    color: #1a1a1a;
+    padding: 8px 18px;
+    border-radius: 10px;
+    font-size: 0.9em;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    direction: ltr; /* متن انگلیسی همیشه چپ‌به‌راست */
+}
+
+.footer-badge-single:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+}
+
+.footer-badge-single svg {
+    display: inline-block;
+    flex-shrink: 0;
+}
