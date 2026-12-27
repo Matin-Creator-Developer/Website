@@ -254,30 +254,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-/* === Mockup Sliders === */
-document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('.mockup-slider').forEach(slider => {
-        const track = slider.querySelector('.mockup-track');
-        const slides = slider.querySelectorAll('.mockup-slide');
-        const dots = slider.querySelectorAll('.mockup-dots .dot');
-        const prev = slider.querySelector('.mockup-nav.prev');
-        const next = slider.querySelector('.mockup-nav.next');
-        if (!track || !slides.length) return;
-        let idx = 0;
-
-        function go(i) {
-            idx = (i + slides.length) % slides.length;
-            track.style.transform = `translateX(-${idx * 100}%)`;
-            dots.forEach((d, j) => d.classList.toggle('active', j === idx));
-        }
-        prev?.addEventListener('click', () => go(idx - 1));
-        next?.addEventListener('click', () => go(idx + 1));
-        dots.forEach((d, j) => d.addEventListener('click', () => go(j)));
-        go(0);
-    });
-});
-
-/* === Mockup Sliders v2 === */
+/* === Mockup Sliders v3 === */
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.mockup-slider').forEach(slider => {
         const track = slider.querySelector('.mockup-track');
@@ -290,12 +267,18 @@ document.addEventListener('DOMContentLoaded', () => {
         let idx = 0;
         const total = slides.length;
 
+        function updateButtons() {
+            // دکمه‌ی چپ (prev): فقط اگه idx > 0 فعال
+            if (prev) prev.disabled = (idx === 0);
+            // دکمه‌ی راست (next): فقط اگه idx < total - 1 فعال
+            if (next) next.disabled = (idx === total - 1);
+        }
+
         function go(i) {
             idx = Math.max(0, Math.min(total - 1, i));
             track.style.transform = `translateX(-${idx * 100}%)`;
             dots.forEach((d, j) => d.classList.toggle('active', j === idx));
-            if (prev) prev.disabled = idx === 0;
-            if (next) next.disabled = idx === total - 1;
+            updateButtons();
         }
 
         prev?.addEventListener('click', () => go(idx - 1));
@@ -314,6 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }, { passive: true });
 
+        // شروع
         go(0);
     });
 });

@@ -1496,69 +1496,9 @@ body.error-page .container > * { position: relative; z-index: 2; }
     100% { transform: translate(0, 0); }
 }
 
-/* === Mockup Slider === */
-.mockup-slider {
-    position: relative;
-    margin: 14px 0;
-    border-radius: 14px;
-    overflow: hidden;
-    background: #0a0e17;
-    border: 1px solid rgba(255,255,255,0.08);
-}
-.mockup-track {
-    display: flex;
-    transition: transform 0.35s ease;
-}
-.mockup-slide {
-    flex: 0 0 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 8px;
-}
-.mockup-slide img {
-    max-width: 100%;
-    max-height: 340px;
-    border-radius: 10px;
-    display: block;
-}
-.mockup-nav {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    border: none;
-    background: rgba(0,0,0,0.55);
-    color: #fff;
-    font-size: 22px;
-    cursor: pointer;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.mockup-nav.prev { left: 8px; }
-.mockup-nav.next { right: 8px; }
-.mockup-nav:hover { background: rgba(0,0,0,0.75); }
-.mockup-dots {
-    display: flex;
-    justify-content: center;
-    gap: 6px;
-    padding: 8px 0 10px;
-}
-.mockup-dots .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.25);
-    cursor: pointer;
-    transition: background 0.2s;
-}
-.mockup-dots .dot.active { background: #00ff66; }
 
-/* === Mockup Slider v2 === */
+
+/* === Mockup Slider v3 === */
 .mockup-slider {
     position: relative;
     margin: 14px 0;
@@ -1566,7 +1506,7 @@ body.error-page .container > * { position: relative; z-index: 2; }
     overflow: hidden;
     background: #0a0e17;
     border: 1px solid rgba(255,255,255,0.08);
-    min-height: 200px;
+    min-height: 240px;
 }
 .mockup-track {
     display: flex;
@@ -1580,6 +1520,7 @@ body.error-page .container > * { position: relative; z-index: 2; }
     justify-content: center;
     padding: 8px;
     box-sizing: border-box;
+    min-height: 240px;
 }
 .mockup-slide img {
     max-width: 100%;
@@ -1589,7 +1530,6 @@ body.error-page .container > * { position: relative; z-index: 2; }
     border-radius: 10px;
     display: block;
     object-fit: contain;
-    background: #0a0e17;
 }
 .mockup-nav {
     position: absolute;
