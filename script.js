@@ -253,3 +253,26 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
+
+/* === Mockup Sliders === */
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.mockup-slider').forEach(slider => {
+        const track = slider.querySelector('.mockup-track');
+        const slides = slider.querySelectorAll('.mockup-slide');
+        const dots = slider.querySelectorAll('.mockup-dots .dot');
+        const prev = slider.querySelector('.mockup-nav.prev');
+        const next = slider.querySelector('.mockup-nav.next');
+        if (!track || !slides.length) return;
+        let idx = 0;
+
+        function go(i) {
+            idx = (i + slides.length) % slides.length;
+            track.style.transform = `translateX(-${idx * 100}%)`;
+            dots.forEach((d, j) => d.classList.toggle('active', j === idx));
+        }
+        prev?.addEventListener('click', () => go(idx - 1));
+        next?.addEventListener('click', () => go(idx + 1));
+        dots.forEach((d, j) => d.addEventListener('click', () => go(j)));
+        go(0);
+    });
+});
