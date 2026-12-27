@@ -254,7 +254,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-/* === Mockup Sliders v3 === */
+/* === Mockup Sliders v4 === */
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.mockup-slider').forEach(slider => {
         const track = slider.querySelector('.mockup-track');
@@ -268,10 +268,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const total = slides.length;
 
         function updateButtons() {
-            // دکمه‌ی چپ (prev): فقط اگه idx > 0 فعال
-            if (prev) prev.disabled = (idx === 0);
-            // دکمه‌ی راست (next): فقط اگه idx < total - 1 فعال
-            if (next) next.disabled = (idx === total - 1);
+            // دکمه‌ی چپ = بعدی (next)
+            // دکمه‌ی راست = قبلی (prev)
+            if (prev) prev.disabled = (idx === total - 1);  // چپ = بعدی
+            if (next) next.disabled = (idx === 0);           // راست = قبلی
         }
 
         function go(i) {
@@ -281,23 +281,49 @@ document.addEventListener('DOMContentLoaded', () => {
             updateButtons();
         }
 
-        prev?.addEventListener('click', () => go(idx - 1));
-        next?.addEventListener('click', () => go(idx + 1));
+        // دکمه‌ی چپ = برو بعدی (idx + 1)
+        prev?.addEventListener('click', () => go(idx + 1));
+        // دکمه‌ی راست = برو قبلی (idx - 1)
+        next?.addEventListener('click', () => go(idx - 1));
         dots.forEach((d, j) => d.addEventListener('click', () => go(j)));
 
-        // سوایپ لمسی
-        let startX = 0;
+        // سوایپ لمسی (با touchstart/touchmove/touchend)
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchMoved = false;
+
         track.addEventListener('touchstart', e => {
-            startX = e.touches[0].clientX;
-        }, { passive: true });
-        track.addEventListener('touchend', e => {
-            const dx = e.changedTouches[0].clientX - startX;
-            if (Math.abs(dx) > 50) {
-                go(dx < 0 ? idx + 1 : idx - 1);
-            }
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            touchMoved = false;
         }, { passive: true });
 
-        // شروع
+        track.addEventListener('touchmove', e => {
+            if (touchStartX === 0) return;
+            const dx = e.touches[0].clientX - touchStartX;
+            const dy = e.touches[0].clientY - touchStartY;
+            // اگه حرکت افقی بود، اسکرول عمودی رو بلاک کن
+            if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 10) {
+                touchMoved = true;
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+        track.addEventListener('touchend', e => {
+            if (!touchMoved) {
+                touchStartX = 0;
+                return;
+            }
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            if (Math.abs(dx) > 50) {
+                // سوایپ به چپ (dx < 0) → برو بعدی
+                // سوایپ به راست (dx > 0) → برو قبلی
+                go(dx < 0 ? idx + 1 : idx - 1);
+            }
+            touchStartX = 0;
+            touchMoved = false;
+        });
+
         go(0);
     });
 });
