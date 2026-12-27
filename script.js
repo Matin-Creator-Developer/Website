@@ -276,7 +276,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         function go(i) {
             idx = Math.max(0, Math.min(total - 1, i));
-            track.style.transform = `translateX(-${idx * 100}%)`;
+            const isRTL = getComputedStyle(slider).direction === 'rtl';
+            track.style.transform = `translateX(${isRTL ? '' : '-'}${idx * 100}%)`;
             dots.forEach((d, j) => d.classList.toggle('active', j === idx));
             updateButtons();
         }
