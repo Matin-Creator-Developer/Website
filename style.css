@@ -592,11 +592,15 @@ body.home-body {
     transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-[dir="rtl"] .nav-drawer,
-[dir="ltr"] .nav-drawer {
+[dir="rtl"] .nav-drawer {
     right: 0;
     left: auto;
     transform: translateX(105%);
+}
+[dir="ltr"] .nav-drawer {
+    left: 0;
+    right: auto;
+    transform: translateX(-105%);
 }
 .nav-drawer.open {
     transform: translateX(0) !important;
@@ -1571,3 +1575,7 @@ body.error-page .container > * { position: relative; z-index: 2; }
     transition: background 0.2s;
 }
 .mockup-dots .dot.active { background: #00ff66; }
+
+[dir="ltr"] .top-nav {
+    flex-direction: row-reverse;
+}
