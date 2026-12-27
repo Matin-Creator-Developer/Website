@@ -318,7 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (Math.abs(dx) > 50) {
                 // سوایپ به چپ (dx < 0) → برو بعدی
                 // سوایپ به راست (dx > 0) → برو قبلی
-                go(dx < 0 ? idx + 1 : idx - 1);
+                go(dx > 0 ? idx + 1 : idx - 1);
             }
             touchStartX = 0;
             touchMoved = false;
