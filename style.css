@@ -1579,3 +1579,8 @@ body.error-page .container > * { position: relative; z-index: 2; }
 [dir="ltr"] .top-nav {
     flex-direction: row-reverse;
 }
+
+[dir="ltr"] .top-nav .nav-controls {
+    display: flex;
+    flex-direction: row-reverse;
+}
