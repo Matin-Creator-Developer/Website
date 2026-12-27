@@ -276,3 +276,44 @@ document.addEventListener('DOMContentLoaded', () => {
         go(0);
     });
 });
+
+/* === Mockup Sliders v2 === */
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.mockup-slider').forEach(slider => {
+        const track = slider.querySelector('.mockup-track');
+        const slides = slider.querySelectorAll('.mockup-slide');
+        const dots = slider.querySelectorAll('.mockup-dots .dot');
+        const prev = slider.querySelector('.mockup-nav.prev');
+        const next = slider.querySelector('.mockup-nav.next');
+        if (!track || !slides.length) return;
+
+        let idx = 0;
+        const total = slides.length;
+
+        function go(i) {
+            idx = Math.max(0, Math.min(total - 1, i));
+            track.style.transform = `translateX(-${idx * 100}%)`;
+            dots.forEach((d, j) => d.classList.toggle('active', j === idx));
+            if (prev) prev.disabled = idx === 0;
+            if (next) next.disabled = idx === total - 1;
+        }
+
+        prev?.addEventListener('click', () => go(idx - 1));
+        next?.addEventListener('click', () => go(idx + 1));
+        dots.forEach((d, j) => d.addEventListener('click', () => go(j)));
+
+        // سوایپ لمسی
+        let startX = 0;
+        track.addEventListener('touchstart', e => {
+            startX = e.touches[0].clientX;
+        }, { passive: true });
+        track.addEventListener('touchend', e => {
+            const dx = e.changedTouches[0].clientX - startX;
+            if (Math.abs(dx) > 50) {
+                go(dx < 0 ? idx + 1 : idx - 1);
+            }
+        }, { passive: true });
+
+        go(0);
+    });
+});
